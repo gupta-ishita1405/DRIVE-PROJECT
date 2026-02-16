@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - DRIVE</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8f9fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: 700;
+            font-size: 28px;
+            text-decoration: none;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .navbar-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .navbar-links .btn-admin {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-links .btn-admin:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .navbar-links .btn-logout {
+            background: #ff4757;
+        }
+
+        .navbar-links .btn-logout:hover {
+            background: #ff3838;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .profile-card h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 35px;
+            font-weight: 800;
+        }
+
+        .user-info-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .info-label {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-admin {
+            background: #fee;
+            color: #c33;
+        }
+
+        .badge-user {
+            background: #efe;
+            color: #3a3;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 35px 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #2ed573 0%, #1abc9c 100%);
+            box-shadow: 0 8px 20px rgba(46, 213, 115, 0.2);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #ffa502 0%, #ff6348 100%);
+            box-shadow: 0 8px 20px rgba(255, 165, 2, 0.2);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 38px;
+            font-weight: 800;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .quick-actions h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .action-btn {
+            padding: 18px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .action-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .admin-notice {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .admin-notice h2 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .admin-notice p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .navbar-links {
+                width: 100%;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .profile-card, .quick-actions {
+                padding: 25px;
+            }
+
+            .user-info-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">DRIVE</a>
+        <ul class="navbar-links">
+            <li><a href="/">Home</a></li>
+            <% if (user.isAdmin) { %>
+                <li><a href="/user/admin" class="btn-admin">Admin Panel</a></li>
+            <% } %>
+            <li><a href="/user/logout" class="btn-logout">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Welcome, <%= user.username %>! 👋</h1>
+            <p>Manage your account and access all DRIVE features</p>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="profile-card">
+            <h2>Profile</h2>
+            
+            <div class="user-info-row">
+                <div class="info-item">
+                    <span class="info-label">Username</span>
+                    <div class="info-value"><%= user.username %></div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <div class="info-value"><%= user.email %></div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Account Role</span>
+                    <div class="info-value">
+                        <% if (user.isAdmin) { %>
+                            <span class="badge badge-admin">Admin</span>
+                        <% } else { %>
+                            <span class="badge badge-user">User</span>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Account Status</div>
+                <div class="stat-value">Active</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">Total Files</div>
+                <div class="stat-value">0</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">Storage Used</div>
+                <div class="stat-value">0 MB</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="actions-grid">
+                <button class="action-btn" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    Upload File
+                </button>
+                <button class="action-btn" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    My Files
+                </button>
+                <button class="action-btn" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    Shared With Me
+                </button>
+                <button class="action-btn" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    Settings
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Notice -->
+        <% if (user.isAdmin) { %>
+            <div class="admin-notice">
+                <h2>Admin Access Granted</h2>
+                <p>You have administrative permissions on this account. You can manage users, assign admin roles, and view system statistics from the admin panel.</p>
+                <a href="/user/admin" class="btn">Go to Admin Panel →</a>
+            </div>
+        <% } %>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/user/login';
+        }
+    </script>
+</body>
+</html>

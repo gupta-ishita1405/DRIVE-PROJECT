@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRIVE - Debug Console</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Monaco', 'Courier New', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            margin: 0;
+            font-size: 28px;
+        }
+        .debug-panel {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 12px;
+            overflow-x: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .log-line {
+            padding: 5px;
+            border-bottom: 1px solid #333;
+        }
+        .log-line.info { color: #4ec9b0; }
+        .log-line.success { color: #6a9955; }
+        .log-line.error { color: #f48771; }
+        .log-line.warning { color: #dcdcaa; }
+        .test-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .test-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            border-left: 4px solid #999;
+        }
+        .test-item.pass {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        .test-item.fail {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        .test-item.pending {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        h2 {
+            color: #333;
+            margin-top: 0;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #5568d3;
+        }
+        .btn-danger {
+            background: #dc3545;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>DRIVE Debug Console</h1>
+            <p style="color: #666; margin: 10px 0 0 0;">Test authentication and admin features</p>
+        </div>
+
+        <div class="debug-panel" id="debugLog">
+            <div class="log-line info">[INFO] Debug console initialized...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>Authentication Tests</h2>
+            
+            <button class="btn" onclick="testCookie()">Test Cookie</button>
+            <button class="btn" onclick="testLogin()">Test Login</button>
+            <button class="btn" onclick="testUserCheck()">Check User Status</button>
+            <button class="btn" onclick="testAdminCheck()">Check Admin Status</button>
+            <button class="btn btn-danger" onclick="clearCookie()">Clear Cookie</button>
+
+            <div id="authResults" style="margin-top: 20px;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Admin Tests</h2>
+            
+            <button class="btn" onclick="testAdminAccess()">Test Admin Access</button>
+            <button class="btn" onclick="makeUserAdmin()">Make Me Admin</button>
+            <button class="btn" onclick="testAdminPanel()">Test Admin Panel</button>
+
+            <div id="adminResults" style="margin-top: 20px;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Quick Links</h2>
+            <a href="/" class="btn">Home</a>
+            <a href="/user/login" class="btn">Login</a>
+            <a href="/user/dashboard" class="btn">Dashboard</a>
+            <a href="/user/admin-setup" class="btn">Admin Setup</a>
+            <a href="/user/admin" class="btn">Admin Panel</a>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logEl = document.getElementById('debugLog');
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            line.textContent = `[${timestamp}] ${message}`;
+            logEl.appendChild(line);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function addResult(containerId, message, isSuccess) {
+            const container = document.getElementById(containerId);
+            const item = document.createElement('div');
+            item.className = `test-item ${isSuccess ? 'pass' : 'fail'}`;
+            item.innerHTML = `${isSuccess ? '[OK]' : '[FAIL]'} ${message}`;
+            container.appendChild(item);
+        }
+
+        function testCookie() {
+            log('Testing cookie...', 'info');
+            const cookies = document.cookie.split('; ');
+            const tokenCookie = cookies.find(c => c.startsWith('token='));
+            
+            if (tokenCookie) {
+                log('[OK] Token cookie found', 'success');
+                addResult('authResults', 'Token cookie exists', true);
+            } else {
+                log('[FAIL] No token cookie found', 'error');
+                addResult('authResults', 'Token cookie NOT found (please login)', false);
+            }
+        }
+
+        async function testLogin() {
+            log('Testing login endpoint...', 'info');
+            try {
+                const response = await fetch('/user/login');
+                if (response.ok) {
+                    log('[OK] Login page accessible', 'success');
+                    addResult('authResults', 'Login endpoint working', true);
+                } else {
+                    log('[FAIL] Login page error: ' + response.statusText, 'error');
+                    addResult('authResults', 'Login endpoint error: ' + response.statusText, false);
+                }
+            } catch (error) {
+                log('[FAIL] Login test failed: ' + error.message, 'error');
+                addResult('authResults', 'Login endpoint failed: ' + error.message, false);
+            }
+        }
+
+        async function testUserCheck() {
+            log('Checking user status...', 'info');
+            try {
+                const response = await fetch('/user/check-admin');
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`[OK] User found: ${data.username}`, 'success');
+                    log(`   Email: ${data.email}`, 'success');
+                    log(`   Admin: ${data.isAdmin}`, 'success');
+                    addResult('authResults', `User: ${data.username} (Admin: ${data.isAdmin ? 'Yes' : 'No'})`, true);
+                } else if (response.status === 401) {
+                    log('[WARNING] Not authenticated', 'warning');
+                    addResult('authResults', 'Not authenticated - please login', false);
+                }
+            } catch (error) {
+                log('[FAIL] User check failed: ' + error.message, 'error');
+                addResult('authResults', 'User check failed: ' + error.message, false);
+            }
+        }
+
+        async function testAdminCheck() {
+            log('Checking admin status...', 'info');
+            try {
+                const response = await fetch('/user/check-admin');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.isAdmin) {
+                        log('[OK] You are an admin!', 'success');
+                        addResult('adminResults', 'Admin status: YES [OK]', true);
+                    } else {
+                        log('[WARNING] You are not an admin', 'warning');
+                        addResult('adminResults', 'Admin status: NO (visit admin-setup to become admin)', false);
+                    }
+                } else {
+                    log('[WARNING] Please login first', 'warning');
+                    addResult('adminResults', 'Please login to check admin status', false);
+                }
+            } catch (error) {
+                log('[FAIL] Admin check failed: ' + error.message, 'error');
+                addResult('adminResults', 'Admin check failed: ' + error.message, false);
+            }
+        }
+
+        async function testAdminAccess() {
+            log('Testing admin access...', 'info');
+            try {
+                const response = await fetch('/user/admin');
+                if (response.ok) {
+                    log('[OK] Admin panel accessible', 'success');
+                    addResult('adminResults', 'Admin panel accessible', true);
+                } else if (response.status === 403) {
+                    log('[FAIL] Access denied - not an admin', 'error');
+                    addResult('adminResults', 'Access denied - you are not an admin', false);
+                } else if (response.status === 401) {
+                    log('❌ Not authenticated', 'error');
+                    addResult('adminResults', 'Not authenticated - please login', false);
+                } else {
+                    log('[FAIL] Error: ' + response.statusText, 'error');
+                    addResult('adminResults', 'Error: ' + response.statusText, false);
+                }
+            } catch (error) {
+                log('[FAIL] Admin access test failed: ' + error.message, 'error');
+                addResult('adminResults', 'Admin access test failed: ' + error.message, false);
+            }
+        }
+
+        async function makeUserAdmin() {
+            log('Making user admin...', 'info');
+
+            try {
+                const response = await fetch('/user/make-me-admin', { method: 'POST' });
+                if (response.ok) {
+                    const data = await response.json();
+                    log('[OK] ' + data.message, 'success');
+                    log('   Refreshing page...', 'info');
+                    addResult('adminResults', 'Successfully promoted to admin!', true);
+                    setTimeout(() => location.reload(), 1500);
+                } else if (response.status === 401) {
+                    log('❌ Not authenticated', 'error');
+                    addResult('adminResults', 'Not authenticated - please login', false);
+                } else {
+                    const data = await response.json();
+                    log('[FAIL] Error: ' + data.message, 'error');
+                    addResult('adminResults', 'Error: ' + data.message, false);
+                }
+            } catch (error) {
+                log('[FAIL] Failed: ' + error.message, 'error');
+                addResult('adminResults', 'Failed: ' + error.message, false);
+            }
+        }
+
+        async function testAdminPanel() {
+            log('Accessing admin panel...', 'info');
+            try {
+                const response = await fetch('/user/admin');
+                if (response.ok) {
+                    log('[OK] Admin panel loaded successfully', 'success');
+                    addResult('adminResults', 'Admin panel works correctly', true);
+                    window.location.href = '/user/admin';
+                } else {
+                    const status = response.status;
+                    log(`[FAIL] Admin panel error: ${status}`, 'error');
+                    addResult('adminResults', `Admin panel error (${status})`, false);
+                }
+            } catch (error) {
+                log('[FAIL] Cannot access admin panel: ' + error.message, 'error');
+                addResult('adminResults', 'Cannot access admin panel: ' + error.message, false);
+            }
+        }
+
+        function clearCookie() {
+            document.cookie = 'token=; Max-Age=0; path=/';
+            log('[CLEARED] Cookie cleared', 'warning');
+            addResult('authResults', 'Cookie cleared - please login again', false);
+        }
+
+        // Run initial tests on load
+        window.addEventListener('load', () => {
+            log('Running initial tests...', 'info');
+            setTimeout(() => {
+                testCookie();
+                testUserCheck();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Setup - DRIVE</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        .info-box {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #666;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .status.admin {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.user {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-success {
+            background: #2ed573;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #26d063;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admin Setup</h1>
+        
+        <div class="info-box">
+            <p>This page helps you check and configure admin privileges for your account.</p>
+        </div>
+
+        <div id="status" class="status user" style="display:none;"></div>
+        <div id="loading" class="loading show">
+            <div class="spinner"></div>
+            <p>Checking admin status...</p>
+        </div>
+
+        <div id="actions" style="display:none;">
+            <h2 style="color: #333; margin-bottom: 15px; font-size: 18px;">Available Actions</h2>
+            
+            <button class="btn btn-primary" onclick="location.href='/user/dashboard'">
+                ← Back to Dashboard
+            </button>
+
+            <button class="btn btn-success" id="makeAdminBtn" onclick="makeAdmin()" style="display:none;">
+                Make Me Admin
+            </button>
+
+            <button class="btn btn-primary" id="goToAdminBtn" onclick="location.href='/user/admin'" style="display:none;">
+                Go to Admin Panel →
+            </button>
+
+            <button class="btn btn-secondary" onclick="location.href='/user/logout'">
+                Logout
+            </button>
+        </div>
+
+        <div id="info" style="margin-top: 30px; display:none;">
+            <h2 style="color: #333; margin-bottom: 15px; font-size: 18px;">User Info</h2>
+            <pre id="userInfo" style="background: #f5f5f5; padding: 15px; border-radius: 8px; overflow-x: auto;"></pre>
+        </div>
+    </div>
+
+    <script>
+        const token = document.cookie.split('; ').find(row => row.startsWith('token='));
+        if (!token) {
+            window.location.href = '/user/login';
+        }
+
+        async function checkAdminStatus() {
+            try {
+                const response = await fetch('/user/check-admin');
+                if (!response.ok) {
+                    throw new Error('Failed to check admin status');
+                }
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('actions').style.display = 'block';
+                document.getElementById('info').style.display = 'block';
+                
+                // Show user info
+                document.getElementById('userInfo').textContent = JSON.stringify(data, null, 2);
+                
+                // Show status
+                const statusDiv = document.getElementById('status');
+                statusDiv.style.display = 'block';
+                
+                if (data.isAdmin) {
+                    statusDiv.className = 'status admin';
+                    statusDiv.innerHTML = '<strong>Admin Status:</strong> You are an ADMIN<br><p style="margin-top:5px; font-size:12px;">You have access to the admin panel and all admin features.</p>';
+                    document.getElementById('goToAdminBtn').style.display = 'inline-block';
+                    document.getElementById('makeAdminBtn').style.display = 'none';
+                } else {
+                    statusDiv.className = 'status user';
+                    statusDiv.innerHTML = '[WARNING] <strong>Admin Status:</strong> Regular USER<br><p style="margin-top:5px; font-size:12px;">You don\'t have admin privileges yet.</p>';
+                    document.getElementById('makeAdminBtn').style.display = 'inline-block';
+                    document.getElementById('goToAdminBtn').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading').innerHTML = '<p style="color:#d9534f;">Error checking admin status: ' + error.message + '</p>';
+            }
+        }
+
+        async function makeAdmin() {
+
+            const btn = document.getElementById('makeAdminBtn');
+            btn.disabled = true;
+            btn.textContent = 'Making admin...';
+            
+            try {
+                const response = await fetch('/user/make-me-admin', { method: 'POST' });
+                if (!response.ok) {
+                    throw new Error('Failed to make admin');
+                }
+                
+                const data = await response.json();
+                location.reload();
+            } catch (error) {
+                console.error('Error:', error.message);
+                btn.disabled = false;
+                btn.textContent = 'Make Me Admin';
+            }
+        }
+
+        // Check status on page load
+        checkAdminStatus();
+    </script>
+</body>
+</html>

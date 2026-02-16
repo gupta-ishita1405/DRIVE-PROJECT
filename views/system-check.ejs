@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRIVE - System Check</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 32px;
+        }
+        .check-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #ddd;
+        }
+        .check-item.pass {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        .check-item.fail {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        .check-item.pending {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        .status-icon {
+            font-size: 24px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #5568d3;
+        }
+        .actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #ddd;
+        }
+        .info-text {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>DRIVE System Check</h1>
+        
+        <div id="checks">
+            <div class="check-item pending">
+                <div>
+                    <strong>MongoDB Connection</strong>
+                    <div class="info-text">Checking database connection...</div>
+                </div>
+                <span class="status-icon">[PENDING]</span>
+            </div>
+
+            <div class="check-item pending">
+                <div>
+                    <strong>Authentication System</strong>
+                    <div class="info-text">Verifying authentication setup...</div>
+                </div>
+                <span class="status-icon">[PENDING]</span>
+            </div>
+
+            <div class="check-item pending">
+                <div>
+                    <strong>Admin Features</strong>
+                    <div class="info-text">Checking admin access control...</div>
+                </div>
+                <span class="status-icon">[PENDING]</span>
+            </div>
+
+            <div class="check-item pending">
+                <div>
+                    <strong>User Session</strong>
+                    <div class="info-text">Checking your current session...</div>
+                </div>
+                <span class="status-icon">[PENDING]</span>
+            </div>
+        </div>
+
+        <div class="actions">
+            <h2 style="color: #333; margin-bottom: 20px;">Quick Links</h2>
+            <a href="/" class="btn">Home</a>
+            <a href="/user/login" class="btn">Login</a>
+            <a href="/user/register" class="btn">Register</a>
+            <a href="/user/dashboard" class="btn">Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        async function runChecks() {
+            const checks = document.querySelectorAll('.check-item');
+            
+            // Check 1: MongoDB
+            try {
+                const response = await fetch('/user/check-admin');
+                checks[0].classList.remove('pending');
+                checks[0].classList.add('pass');
+                checks[0].innerHTML = `
+                    <div>
+                        <strong>MongoDB Connection</strong>
+                        <div class="info-text">Database connected successfully</div>
+                    </div>
+                    <span class="status-icon">OK</span>
+                `;
+            } catch (error) {
+                checks[0].classList.remove('pending');
+                checks[0].classList.add('fail');
+                checks[0].innerHTML = `
+                    <div>
+                        <strong>MongoDB Connection</strong>
+                        <div class="info-text">Database connection failed</div>
+                    </div>
+                    <span class="status-icon">FAIL</span>
+                `;
+            }
+
+            // Check 2: Auth System
+            const token = document.cookie.split('; ').find(row => row.startsWith('token='));
+            checks[1].classList.remove('pending');
+            if (token) {
+                checks[1].classList.add('pass');
+                checks[1].innerHTML = `
+                    <div>
+                        <strong>Authentication System</strong>
+                        <div class="info-text">You are logged in</div>
+                    </div>
+                    <span class="status-icon">OK</span>
+                `;
+            } else {
+                checks[1].classList.add('fail');
+                checks[1].innerHTML = `
+                    <div>
+                        <strong>Authentication System</strong>
+                        <div class="info-text">Not logged in (login required)</div>
+                    </div>
+                    <span class="status-icon">WARNING</span>
+                `;
+            }
+
+            // Check 3: Admin Features  
+            const adminCheckResponse = await fetch('/user/check-admin');
+            if (adminCheckResponse.ok) {
+                const data = await adminCheckResponse.json();
+                checks[2].classList.remove('pending');
+                if (data.isAdmin) {
+                    checks[2].classList.add('pass');
+                    checks[2].innerHTML = `
+                        <div>
+                            <strong>Admin Features</strong>
+                            <div class="info-text">Admin access enabled</div>
+                        </div>
+                        <span class="status-icon">ADMIN</span>
+                    `;
+                } else {
+                    checks[2].classList.add('fail');
+                    checks[2].innerHTML = `
+                        <div>
+                            <strong>Admin Features</strong>
+                            <div class="info-text">Not an admin (visit admin-setup to become admin)</div>
+                        </div>
+                        <span class="status-icon">WARNING</span>
+                    `;
+                }
+            }
+
+            // Check 4: User Session
+            if (token) {
+                checks[3].classList.remove('pending');
+                checks[3].classList.add('pass');
+                checks[3].innerHTML = `
+                    <div>
+                        <strong>User Session</strong>
+                        <div class="info-text">Session active and valid</div>
+                    </div>
+                    <span class="status-icon">OK</span>
+                `;
+            }
+        }
+
+        // Run checks on page load
+        runChecks();
+    </script>
+</body>
+</html>

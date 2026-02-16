@@ -1,0 +1,87 @@
+<!-- Professional Navigation Bar -->
+<style>
+  .navbar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 24px;
+    text-decoration: none;
+  }
+
+  .navbar-brand:hover {
+    opacity: 0.9;
+  }
+
+  .navbar-links {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .navbar-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 8px 16px;
+    border-radius: 6px;
+  }
+
+  .navbar-links a:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .navbar-links .btn-primary {
+    background: white;
+    color: #667eea;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+  }
+
+  .navbar-links .btn-primary:hover {
+    background: #f0f0f0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  @media (max-width: 768px) {
+    .navbar {
+      flex-direction: column;
+      gap: 15px;
+    }
+    .navbar-links {
+      gap: 15px;
+      justify-content: center;
+    }
+  }
+</style>
+
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    [CLOUD] DRIVE
+  </a>
+  <ul class="navbar-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/user/register">Register</a></li>
+    <li><a href="/user/login" class="btn-primary">Login</a></li>
+  </ul>
+</nav>
